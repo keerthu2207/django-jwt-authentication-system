@@ -2,6 +2,8 @@
 from rest_framework import serializers
 from .models import User
 
+
+# SIGNUP SERIALIZER
 class SignupSerializer(serializers.ModelSerializer):
 
     password = serializers.CharField(
@@ -16,27 +18,48 @@ class SignupSerializer(serializers.ModelSerializer):
             'email',
             'phone',
             'date_of_birth',
+            'gender',
+            'address',
+            'city',
             'password'
         ]
 
     def create(self, validated_data):
+        password = validated_data.pop('password')
+
         user = User.objects.create_user(
-            email=validated_data['email'],
-            password=validated_data['password'],
-            full_name=validated_data['full_name'],
-            phone=validated_data['phone'],
-            date_of_birth=validated_data.get('date_of_birth')
+            email=validated_data.pop('email'),
+            password=password,
+            **validated_data
         )
+
         return user
 
+
+# PROFILE SERIALIZER
 class ProfileSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ['id', 'full_name', 'email', 'phone']
+        fields = [
+            'id',
+            'full_name',
+            'email',
+            'phone',
+            'date_of_birth',
+            'gender',
+            'address',
+            'city'
+        ]
+
+        read_only_fields = ['id']
+
+
+# SIGNIN SERIALIZER
 class SigninSerializer(serializers.Serializer):
 
     email = serializers.EmailField()
+
     password = serializers.CharField(
         write_only=True,
         trim_whitespace=False
@@ -59,6 +82,11 @@ class SigninSerializer(serializers.Serializer):
                 "Invalid email or password."
             )
 
+        if user.is_deleted:
+            raise serializers.ValidationError(
+                "This account has been deactivated."
+            )
+
         if not user.is_active:
             raise serializers.ValidationError(
                 "This account is inactive."
@@ -67,18 +95,28 @@ class SigninSerializer(serializers.Serializer):
         data['user'] = user
         return data
 
+
+# FORGOT PASSWORD SERIALIZER
 class ForgotPasswordSerializer(serializers.Serializer):
+
     email = serializers.EmailField()
 
     def validate_email(self, value):
-        if not User.objects.filter(email__iexact=value).exists():
+
+        if not User.objects.filter(
+            email__iexact=value,
+            is_active=True,
+            is_deleted=False
+        ).exists():
+
             raise serializers.ValidationError(
-                "No account found with this email address."
+                "No active account found with this email address."
             )
 
         return value
 
 
+# RESET PASSWORD SERIALIZER
 class ResetPasswordSerializer(serializers.Serializer):
 
     new_password = serializers.CharField(

@@ -1,0 +1,154 @@
+
+.signin-page {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #0c005a, #5145a5);
+    padding: 25px;
+    font-family: Arial, sans-serif;
+}
+
+.signin-card {
+    width: 100%;
+    max-width: 430px;
+    background: white;
+    padding: 40px;
+    border-radius: 16px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+}
+
+.signin-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.signin-header h1 {
+    color: #0c005a;
+    margin-bottom: 10px;
+}
+
+.signin-header p {
+    color: #777;
+    font-size: 14px;
+}
+
+.signin-group {
+    margin-bottom: 22px;
+}
+
+.signin-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #333;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.signin-group input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #d5d5df;
+    border-radius: 7px;
+    font-size: 14px;
+    outline: none;
+}
+
+.signin-group input:focus {
+    border-color: #5145a5;
+    box-shadow: 0 0 0 3px rgba(81, 69, 165, 0.12);
+}
+
+.signin-password {
+    display: flex;
+    align-items: center;
+    border: 1px solid #d5d5df;
+    border-radius: 7px;
+    overflow: hidden;
+}
+
+.signin-password:focus-within {
+    border-color: #5145a5;
+}
+
+.signin-password input {
+    border: none;
+    box-shadow: none;
+}
+
+.signin-password button {
+    padding: 12px;
+    border: none;
+    background: white;
+    color: #5145a5;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.signin-button {
+    width: 100%;
+    padding: 14px;
+    background: #0c005a;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.signin-button:hover {
+    background: #34248c;
+}
+
+.signin-button:disabled {
+    background: #888;
+    cursor: not-allowed;
+}
+
+.signin-success,
+.signin-error {
+    margin-top: 18px;
+    padding: 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.signin-success {
+    background: #e6f7ed;
+    color: #187a40;
+}
+
+.signin-error {
+    background: #fdeaea;
+    color: #b42318;
+}
+
+@media (max-width: 480px) {
+    .signin-card {
+        padding: 25px 20px;
+    }
+}
+
+.forgot-link-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -10px;
+    margin-bottom: 20px;
+}
+
+.forgot-link {
+    border: none;
+    background: transparent;
+    color: #5145a5;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding-top: 22px;
+}
+
+.forgot-link:hover {
+    color: #0c005a;
+    text-decoration: underline;
+}

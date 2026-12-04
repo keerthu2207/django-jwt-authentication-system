@@ -1,7 +1,3 @@
-from django.db import models
-
-# Create your models here.
-
 
 from django.db import models
 from django.contrib.auth.models import (
@@ -9,6 +5,8 @@ from django.contrib.auth.models import (
     BaseUserManager,
     PermissionsMixin
 )
+
+
 # Custom User Manager
 class UserManager(BaseUserManager):
 
@@ -47,6 +45,13 @@ class UserManager(BaseUserManager):
 # Custom User Model
 class User(AbstractBaseUser, PermissionsMixin):
 
+    GENDER_CHOICES = [
+        ("Male", "Male"),
+        ("Female", "Female"),
+        ("Other", "Other"),
+        ("Prefer not to say", "Prefer not to say"),
+    ]
+
     full_name = models.CharField(max_length=100)
 
     email = models.EmailField(unique=True)
@@ -55,7 +60,24 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     date_of_birth = models.DateField(null=True, blank=True)
 
+    # New profile fields
+    gender = models.CharField(
+        max_length=30,
+        choices=GENDER_CHOICES,
+        blank=True,
+        default=""
+    )
+
+    address = models.TextField(blank=True, default="")
+
+    city = models.CharField(
+        max_length=100,
+        blank=True,
+        default=""
+    )
+
     is_active = models.BooleanField(default=True)
+    is_deleted = models.BooleanField(default=False)
 
     is_staff = models.BooleanField(default=False)
 
@@ -69,4 +91,3 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self):
         return self.email
-

@@ -1,0 +1,150 @@
+
+* {
+    box-sizing: border-box;
+}
+
+.signup-page {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #0c005a, #5145a5);
+    padding: 25px;
+    font-family: Arial, sans-serif;
+}
+
+.signup-card {
+    width: 100%;
+    max-width: 450px;
+    background: #ffffff;
+    padding: 38px;
+    border-radius: 16px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+}
+
+.signup-header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.signup-header h1 {
+    color: #0c005a;
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.signup-header p {
+    color: #777;
+    font-size: 14px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #333;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #d5d5df;
+    border-radius: 7px;
+    font-size: 14px;
+    outline: none;
+    transition: border 0.2s, box-shadow 0.2s;
+}
+
+.form-group input:focus {
+    border-color: #5145a5;
+    box-shadow: 0 0 0 3px rgba(81, 69, 165, 0.12);
+}
+
+.password-field {
+    display: flex;
+    align-items: center;
+    border: 1px solid #d5d5df;
+    border-radius: 7px;
+    overflow: hidden;
+}
+
+.password-field:focus-within {
+    border-color: #5145a5;
+    box-shadow: 0 0 0 3px rgba(81, 69, 165, 0.12);
+}
+
+.password-field input {
+    border: none;
+    box-shadow: none;
+}
+
+.password-field input:focus {
+    box-shadow: none;
+}
+
+.toggle-password {
+    border: none;
+    background: white;
+    color: #5145a5;
+    padding: 12px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.form-group small {
+    display: block;
+    color: #888;
+    margin-top: 6px;
+}
+
+.signup-button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 7px;
+    background: #0c005a;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.signup-button:hover {
+    background: #34248c;
+}
+
+.signup-button:disabled {
+    background: #888;
+    cursor: not-allowed;
+}
+
+.success-message,
+.error-message {
+    margin-top: 18px;
+    padding: 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.success-message {
+    background: #e6f7ed;
+    color: #187a40;
+}
+
+.error-message {
+    background: #fdeaea;
+    color: #b42318;
+}
+
+@media (max-width: 480px) {
+    .signup-card {
+        padding: 25px 20px;
+    }
+}

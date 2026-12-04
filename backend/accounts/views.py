@@ -1,17 +1,22 @@
+
 from django.shortcuts import render
 from .models import User
+
 from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.permissions import IsAuthenticated
+
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.exceptions import TokenError
+
 from django.contrib.auth.tokens import default_token_generator
-from django.utils.http import urlsafe_base64_encode
-from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
+from django.utils.encoding import force_bytes, force_str
 from django.core.mail import send_mail
-from django.utils.http import urlsafe_base64_decode
-from django.utils.encoding import force_str
-from drf_spectacular.utils import extend_schema
+
+from drf_spectacular.utils import extend_schema, OpenApiExample
+
 from .serializers import (
     SignupSerializer,
     SigninSerializer,
@@ -19,11 +24,13 @@ from .serializers import (
     ResetPasswordSerializer,
     ProfileSerializer
 )
-from drf_spectacular.utils import extend_schema, OpenApiExample
 
+
+# SIGNUP
 class SignupView(generics.CreateAPIView):
 
     serializer_class = SignupSerializer
+
     def create(self, request, *args, **kwargs):
 
         serializer = self.get_serializer(data=request.data)
@@ -32,9 +39,7 @@ class SignupView(generics.CreateAPIView):
             serializer.save()
 
             return Response(
-                {
-                    "message": "User registered successfully!"
-                },
+                {"message": "User registered successfully!"},
                 status=status.HTTP_201_CREATED
             )
 
@@ -44,12 +49,16 @@ class SignupView(generics.CreateAPIView):
         )
 
 
+# SIGNIN
 class SigninView(APIView):
+
+    authentication_classes = []
+    permission_classes = []
+
     @extend_schema(
         request=SigninSerializer,
         responses={200: dict, 400: dict}
     )
-
     def post(self, request):
 
         serializer = SigninSerializer(data=request.data)
@@ -68,7 +77,12 @@ class SigninView(APIView):
                     "user": {
                         "id": user.id,
                         "full_name": user.full_name,
-                        "email": user.email
+                        "email": user.email,
+                        "phone": user.phone,
+                        "date_of_birth": user.date_of_birth,
+                        "gender": user.gender,
+                        "address": user.address,
+                        "city": user.city
                     }
                 },
                 status=status.HTTP_200_OK
@@ -79,7 +93,10 @@ class SigninView(APIView):
             status=status.HTTP_400_BAD_REQUEST
         )
 
+
+# PROFILE - GET AND UPDATE
 class ProfileView(APIView):
+
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
@@ -91,7 +108,11 @@ class ProfileView(APIView):
                     "id": 1,
                     "full_name": "Aarav Sharma",
                     "email": "aarav@example.com",
-                    "phone": "9876543210"
+                    "phone": "9876543210",
+                    "date_of_birth": "2004-06-15",
+                    "gender": "Male",
+                    "address": "12, Main Road",
+                    "city": "Chennai"
                 },
                 response_only=True,
                 status_codes=['200']
@@ -99,16 +120,96 @@ class ProfileView(APIView):
         ]
     )
     def get(self, request):
+
+        serializer = ProfileSerializer(request.user)
+
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    @extend_schema(
+        request=ProfileSerializer,
+        responses={200: ProfileSerializer, 400: dict}
+    )
+    def patch(self, request):
+
+        serializer = ProfileSerializer(
+            request.user,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+
+            return Response(
+                {
+                    "message": "Profile updated successfully!",
+                    "user": serializer.data
+                },
+                status=status.HTTP_200_OK
+            )
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+
+# DEACTIVATE ACCOUNT - SOFT DELETE
+class DeactivateAccountView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        request=dict,
+        responses={200: dict, 400: dict}
+    )
+    def post(self, request):
+
         user = request.user
 
-        return Response({
-            "id": user.id,
-            "full_name": user.full_name,
-            "email": user.email,
-            "phone": user.phone
-        })
+        if user.is_deleted:
+            return Response(
+                {"error": "This account is already deactivated."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Optionally blacklist the user's refresh token
+        refresh_token = request.data.get('refresh')
+
+        if refresh_token:
+
+            try:
+                token = RefreshToken(refresh_token)
+
+                # Ensure the refresh token belongs to this user
+                if str(token['user_id']) != str(user.id):
+                    return Response(
+                        {"error": "Invalid refresh token."},
+                        status=status.HTTP_400_BAD_REQUEST
+                    )
+
+                token.blacklist()
+
+            except (TokenError, KeyError, TypeError):
+                return Response(
+                    {"error": "Invalid or expired refresh token."},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+        # Soft delete: retain the database record
+        user.is_active = False
+        user.is_deleted = True
+        user.save(update_fields=['is_active', 'is_deleted'])
+
+        return Response(
+            {
+                "message": "Your account has been deactivated successfully."
+            },
+            status=status.HTTP_200_OK
+        )
 
 
+# FORGOT PASSWORD
 class ForgotPasswordView(APIView):
 
     authentication_classes = []
@@ -116,8 +217,8 @@ class ForgotPasswordView(APIView):
 
     @extend_schema(
         request=ForgotPasswordSerializer,
-        responses={200: dict, 400: dict})
-
+        responses={200: dict, 400: dict}
+    )
     def post(self, request):
 
         serializer = ForgotPasswordSerializer(data=request.data)
@@ -126,7 +227,11 @@ class ForgotPasswordView(APIView):
 
             email = serializer.validated_data['email']
 
-            user = User.objects.get(email__iexact=email)
+            user = User.objects.get(
+                email__iexact=email,
+                is_active=True,
+                is_deleted=False
+            )
 
             uid = urlsafe_base64_encode(force_bytes(user.pk))
 
@@ -138,7 +243,10 @@ class ForgotPasswordView(APIView):
 
             send_mail(
                 subject="Password Reset Request",
-                message=f"Click the link below to reset your password:\n\n{reset_link}",
+                message=(
+                    "Click the link below to reset your password:\n\n"
+                    f"{reset_link}"
+                ),
                 from_email=None,
                 recipient_list=[user.email],
                 fail_silently=False
@@ -154,7 +262,10 @@ class ForgotPasswordView(APIView):
             status=status.HTTP_400_BAD_REQUEST
         )
 
+
+# RESET PASSWORD
 class ResetPasswordView(APIView):
+
     authentication_classes = []
     permission_classes = []
 
@@ -162,7 +273,6 @@ class ResetPasswordView(APIView):
         request=ResetPasswordSerializer,
         responses={200: dict, 400: dict}
     )
-
     def post(self, request):
 
         uid = request.data.get('uid')
@@ -174,11 +284,21 @@ class ResetPasswordView(APIView):
 
             try:
                 user_id = force_str(urlsafe_base64_decode(uid))
-                user = User.objects.get(pk=user_id)
 
-            except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+                user = User.objects.get(
+                    pk=user_id,
+                    is_active=True,
+                    is_deleted=False
+                )
+
+            except (
+                TypeError,
+                ValueError,
+                OverflowError,
+                User.DoesNotExist
+            ):
                 return Response(
-                    {"error": "Invalid password reset link."},
+                    {"error": "Invalid password reset link or inactive account."},
                     status=status.HTTP_400_BAD_REQUEST
                 )
 

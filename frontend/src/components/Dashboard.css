@@ -1,0 +1,184 @@
+
+* {
+    box-sizing: border-box;
+}
+
+.dashboard-page {
+    min-height: 100vh;
+    background: #f4f5fb;
+}
+
+/* Navbar */
+.dashboard-navbar {
+    height: 75px;
+    padding: 0 7%;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    background: #ffffff;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
+}
+
+.dashboard-navbar button {
+    padding: 11px 25px;
+    background: #0c005a;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dashboard-navbar button:hover {
+    background: #24148c;
+}
+
+/* Dashboard content */
+.dashboard-content {
+    max-width: 1100px;
+    margin: 60px auto;
+    padding: 20px;
+}
+
+.dashboard-content h1 {
+    color: #0c005a;
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.dashboard-content > p {
+    color: #666;
+    margin-bottom: 25px;
+}
+
+/* Cards */
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+    align-items: start;
+}
+
+.dashboard-card {
+    padding: 30px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+}
+
+.dashboard-card h3 {
+    color: #0c005a;
+    margin-bottom: 15px;
+    font-size: 21px;
+}
+
+.dashboard-card h4 {
+    color: #333;
+    margin-top: 20px;
+}
+
+.dashboard-card p {
+    color: #666;
+    line-height: 1.6;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+/* Profile labels and inputs */
+.dashboard-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.dashboard-card form label {
+    color: #333;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+.dashboard-card form input,
+.dashboard-card form select,
+.dashboard-card form textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d5d5df;
+    border-radius: 7px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    background: #fff;
+}
+
+.dashboard-card form input:focus,
+.dashboard-card form select:focus,
+.dashboard-card form textarea:focus {
+    border-color: #0c005a;
+    box-shadow: 0 0 0 2px rgba(12, 0, 90, 0.08);
+}
+
+.dashboard-card form textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+/* Buttons */
+.dashboard-card button {
+    padding: 11px 20px;
+    background: #0c005a;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 12px;
+    margin-right: 8px;
+}
+
+.dashboard-card button:hover {
+    background: #24148c;
+}
+
+/* Deactivate account button */
+.dashboard-card button:last-child {
+    margin-bottom: 5px;
+}
+
+/* Feedback messages */
+.dashboard-content > p:not(:first-of-type) {
+    overflow-wrap: anywhere;
+}
+
+/* Responsive layout */
+@media (max-width: 768px) {
+    .dashboard-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-content {
+        margin: 30px auto;
+    }
+
+    .dashboard-content h1 {
+        font-size: 25px;
+    }
+
+    .dashboard-card {
+        padding: 22px;
+    }
+}
+
+@media (max-width: 600px) {
+    .dashboard-navbar {
+        height: 65px;
+        padding: 0 5%;
+    }
+
+    .dashboard-content {
+        padding: 15px;
+    }
+}
